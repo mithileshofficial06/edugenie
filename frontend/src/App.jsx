@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ParticleBackground from './components/ParticleBackground'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+const API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:3000' : null)
+const REPO = 'https://github.com/mithileshofficial06/edugenie'
+// The public demo has no backend behind it, so it must not collect anyone's details
+const DEMO = !API
 
 /* ── Ticker ── */
 function Ticker() {
@@ -217,10 +220,23 @@ export default function App() {
                 Ignite the Genie
               </h2>
 
+              {DEMO && (
+                <div style={{ border: '2px solid #ffd700', background: 'rgba(255,215,0,0.06)', padding: 16, marginBottom: 20 }}>
+                  <p style={{ fontSize: 13, fontWeight: 900, color: '#ffd700', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 6 }}>
+                    Preview only: sign-ups are closed
+                  </p>
+                  <p style={{ fontSize: 14, color: '#ccc', lineHeight: 1.6 }}>
+                    This page shows the design. To get real alerts, run EduGenie yourself with the{' '}
+                    <a href={REPO} target="_blank" rel="noopener noreferrer" style={{ color: '#00ffff', fontWeight: 700 }}>code on GitHub</a>.
+                  </p>
+                </div>
+              )}
+
               <AnimatePresence mode="wait">
                 {!result ? (
                   <motion.form key="f" onSubmit={submit} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                               style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                               >
+                    <fieldset disabled={DEMO} style={{ display: 'flex', flexDirection: 'column', gap: 16, border: 0, padding: 0, margin: 0, minWidth: 0, opacity: DEMO ? 0.45 : 1 }}>
                     {/* Staggered fields */}
                     <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.7 }}>
                       <Field label="Your Name" name="name" type="text" value={form.name} onChange={set}
@@ -266,15 +282,16 @@ export default function App() {
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, delay: 1.2 }}>
                       <motion.button
                         type="submit"
-                        disabled={loading}
+                        disabled={loading || DEMO}
                         className="brutal-btn"
                         style={{ marginTop: 8 }}
-                        whileHover={!loading ? { scale: 1.03 } : {}}
-                        whileTap={!loading ? { scale: 0.97 } : {}}
+                        whileHover={!loading && !DEMO ? { scale: 1.03 } : {}}
+                        whileTap={!loading && !DEMO ? { scale: 0.97 } : {}}
                       >
-                        {loading ? 'PROCESSING...' : 'ACTIVATE EDUGENIE'}
+                        {DEMO ? 'SIGN-UPS CLOSED' : loading ? 'PROCESSING...' : 'ACTIVATE EDUGENIE'}
                       </motion.button>
                     </motion.div>
+                    </fieldset>
                   </motion.form>
                 ) : (
                   <motion.div key="s" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
